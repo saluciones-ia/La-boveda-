@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bóveda Navideña — Árbol Viral de Regalos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            pine: {
+              950: '#071712',
+              900: '#0c241d',
+              800: '#12352b',
+              700: '#194739',
+            },
+            gold: {
+              300: '#fde68a',
+              400: '#fbbf24',
+              500: '#f59e0b',
+            },
+            cream: '#faf6ef',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #153e31 0%, #091b15 58%, #050f0c 100%);
+      color: #faf6ef;
+      min-height: 100vh;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes gentlePop {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .twinkle-light {
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+
+    .float-slow {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    .modal-appear {
+      animation: gentlePop 0.18s ease-out forwards;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-400 selection:text-pine-950">
+  <!-- Ambient Snow / Starfield Layer -->
+  <div id="ambientParticles" class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true"></div>
+
+  <!-- Toast Banner Notification -->
+  <div
+    id="toastBanner"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl border border-gold-400/40 bg-pine-900/95 px-4 py-3 text-sm text-cream shadow-2xl backdrop-blur-md"
+  >
+    <div class="flex items-center gap-2.5">
+      <span id="toastIcon" class="text-base">🎄</span>
+      <p id="toastText" class="leading-snug"></p>
+    </div>
+  </div>
+
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 border-b border-white/10 bg-pine-950/80 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand Logo -->
+        <button
+          id="brandResetBtn"
+          type="button"
+          class="flex items-center gap-2.5 text-left group focus:outline-none"
+          title="Ir al árbol activo"
+        >
+          <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-pine-700 border border-emerald-400/30 flex items-center justify-center text-xl shadow-inner group-hover:scale-105 transition-transform">
+            🎄
+          </span>
+          <div>
+            <span class="font-display text-xl font-bold tracking-tight text-cream">Bóveda Navideña</span>
+            <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-gold-400/15 text-gold-300 border border-gold-400/30 font-medium">
+              Árbol Viral
+            </span>
+          </div>
+        </button>
+
+        <!-- Primary Action Buttons -->
+        <nav class="flex flex-wrap items-center gap-2">
+          <button
+            id="openCreateTreeBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-gold-400 to-gold-500 text-pine-950 hover:brightness-105 active:scale-[0.99] transition shadow-lg shadow-gold-500/15"
+          >
+            + Crear mi árbol
+          </button>
+          <button
+            id="openGiftModalBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/35 transition"
+          >
+            🎁 Dejar regalo
+          </button>
+          <button
+            id="openDonateModalBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 text-cream border border-white/15 transition"
+          >
+            💛 Donar
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <!-- Hero & Quick Code Switcher -->
+      <section class="rounded-3xl border border-white/10 bg-white/[0.04] p-5 sm:p-7 backdrop-blur-sm shadow-2xl">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-400/25">
+              <span>✨</span>
+              <span>Mensajes y regalos sellados hasta la fecha de apertura</span>
+            </div>
+            <h1 id="treeHeadline" class="font-display text-2xl sm:text-4xl font-bold tracking-tight text-cream">
+              Árbol de Mateo
+            </h1>
+            <p id="treeSubline" class="text-sm sm:text-base text-cream/75 leading-relaxed">
+              Comparte tu código, recibe dedicatorias y regalos bajo el árbol, y ábrelos todos juntos el 25 de diciembre.
+            </p>
+          </div>
+
+          <!-- Jump to Existing Tree by Code -->
+          <form id="lookupTreeForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:min-w-[340px]">
+            <label for="lookupCodeInput" class="sr-only">Buscar árbol por código</label>
+            <input
+              id="lookupCodeInput"
+              type="text"
+              maxlength="18"
+              placeholder="Código del árbol (ej. NAVIDAD26)"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-pine-950/80 border border-white/15 text-sm text-cream placeholder:text-cream/40 uppercase focus:outline-none focus:border-gold-400"
+            />
+            <button
+              type="submit"
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/20 text-cream border border-white/15 transition shrink-0"
+            >
+              Ver árbol
+            </button>
+          </form>
+        </div>
+
+        <!-- Lock Status & Preview/Demo Controls Bar -->
+        <div class="mt-5 pt-4 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
+            <span id="lockStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30">
+              🔒 Bloqueado hasta el 25 de diciembre
+            </span>
+            <span id="countdownText" class="text-cream/75"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="copyShareLinkBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium bg-pine-900/90 hover:bg-pine-800 text-cream border border-white/15 transition"
+            >
+              🔗 Copiar enlace / código
+            </button>
+
+            <!-- Preview / Demo Mode Toggle for Testing Opening Before Dec 25 -->
+            <label
+              for="previewUnlockToggle"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-pine-900/90 border border-white/15 cursor-pointer select-none hover:border-gold-400/40 transition"
+              title="Activa este modo demo para probar cómo se abren los regalos antes de la fecha programada"
+            >
+              <input
+                id="previewUnlockToggle"
+                type="checkbox"
+                class="rounded accent-gold-400 cursor-pointer"
+              />
+              <span class="text-cream/85">Modo demo (simular apertura)</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Two-Column Stage: Interactive Tree + Gifts Pile -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Interactive Christmas Tree Card -->
+        <div class="lg:col-span-6 rounded-3xl border border-white/10 bg-gradient-to-b from-pine-800/45 to-pine-950/75 p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs uppercase tracking-wider font-semibold text-gold-300/90">Código activo</span>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span id="activeTreeCodeBadge" class="font-mono text-base sm:text-lg font-bold text-cream">NAVIDAD26</span>
+                <span id="treeOwnerBadge" class="text-xs text-cream/65">• de Mateo</span>
+              </div>
+            </div>
+            <span id="treeStyleBadge" class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-cream/85 border border-white/10">
+              Estilo: Abeto Clásico
+            </span>
+          </div>
+
+          <!-- SVG Christmas Tree Canvas -->
+          <div class="relative rounded-2xl bg-pine-950/65 border border-white/10 p-4 flex flex-col items-center justify-center overflow-hidden">
+            <svg
+              id="christmasTreeSvg"
+              viewBox="0 0 320 330"
+              class="w-full max-w-[300px] h-auto float-slow select-none"
+              role="img"
+              aria-label="Árbol navideño interactivo"
+            >
+              <!-- Soft Glow Behind Tree -->
+              <defs>
+                <radialGradient id="treeGlow" cx="50%" cy="45%" r="50%">
+                  <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle cx="160" cy="165" r="135" fill="url(#treeGlow)" />
+
+              <!-- Trunk -->
+              <rect x="140" y="252" width="40" height="44" rx="6" fill="#5c341d" />
+              <rect x="148" y="252" width="8" height="44" rx="3" fill="#784528" opacity="0.55" />
+
+              <!-- Tree Foliage Tiers (updated dynamically by tree style) -->
+              <g id="treeFoliageGroup">
+                <polygon points="160,162 56,262 264,262" class="tree-tier" fill="#124230" />
+                <polygon points="160,104 74,194 246,194" class="tree-tier" fill="#17523c" />
+                <polygon points="160,52 96,128 224,128" class="tree-tier" fill="#1e664b" />
+              </g>
+
+              <!-- Twinkling Garland Lights -->
+              <g id="treeLightsGroup">
+                <circle cx="132" cy="108" r="4.5" fill="#fde047" class="twinkle-light" style="animation-delay: 0s;" />
+                <circle cx="188" cy="112" r="4.5" fill="#fb7185" class="twinkle-light" style="animation-delay: 0.4s;" />
+                <circle cx="112" cy="168" r="5" fill="#67e8f9" class="twinkle-light" style="animation-delay: 0.8s;" />
+                <circle cx="162" cy="156" r="4.5" fill="#fde047" class="twinkle-light" style="animation-delay: 1.2s;" />
+                <circle cx="208" cy="172" r="5" fill="#fda4af" class="twinkle-light" style="animation-delay: 0.3s;" />
+                <circle cx="96" cy="232" r="5.5" fill="#fde047" class="twinkle-light" style="animation-delay: 0.7s;" />
+                <circle cx="152" cy="224" r="5" fill="#67e8f9" class="twinkle-light" style="animation-delay: 1.1s;" />
+                <circle cx="222" cy="234" r="5.5" fill="#fb7185" class="twinkle-light" style="animation-delay: 1.5s;" />
+              </g>
+
+              <!-- Top Star -->
+              <polygon
+                id="treeTopperStar"
+                points="160,14 166.5,28.5 182.5,30 170.3,40.6 174,56.2 160,47.8 146,56.2 149.7,40.6 137.5,30 153.5,28.5"
+                fill="#fbbf24"
+              />
+            </svg>
+
+            <p class="mt-1 text-xs text-cream/65 text-center">
+              Toca cualquier regalo de la colección para inspeccionarlo o abrirlo si ya está habilitado.
+            </p>
+          </div>
+
+          <!-- Compact Metrics -->
+          <div class="grid grid-cols-3 gap-3 mt-4">
+            <div class="rounded-2xl bg-black/25 border border-white/10 p-3 text-center">
+              <p id="statGiftsCount" class="text-xl font-bold text-cream">0</p>
+              <p class="text-[11px] text-cream/65">Regalos</p>
+            </div>
+            <div class="rounded-2xl bg-black/25 border border-white/10 p-3 text-center">
+              <p id="statCashTotal" class="text-xl font-bold text-gold-300">$0</p>
+              <p class="text-[11px] text-cream/65">Regalo en efectivo</p>
+            </div>
+            <div class="rounded-2xl bg-black/25 border border-white/10 p-3 text-center">
+              <p id="statOpenDate" class="text-sm sm:text-base font-bold text-emerald-300 mt-0.5">25 Dic</p>
+              <p class="text-[11px] text-cream/65">Apertura</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gifts Under Tree & List -->
+        <div class="lg:col-span-6 rounded-3xl border border-white/10 bg-white/[0.04] p-5 sm:p-6 backdrop-blur-sm shadow-xl space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-cream">Regalos bajo el árbol</h2>
+              <p class="text-xs sm:text-sm text-cream/70">
+                Cada caja guarda una dedicatoria y, opcionalmente, un aporte en efectivo.
+              </p>
+            </div>
+            <button
+              id="secondaryLeaveGiftBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gold-400/15 hover:bg-gold-400/25 text-gold-300 border border-gold-400/35 transition"
+            >
+              + Agregar regalo
+            </button>
+          </div>
+
+          <!-- Visual Gift Boxes Shelf -->
+          <div
+            id="giftBoxesShelf"
+            class="min-h-[112px] rounded-2xl bg-pine-950/60 border border-white/10 p-4 flex flex-wrap items-end gap-3"
+          ></div>
+
+          <!-- Detailed Gift Cards List -->
+          <div id="giftsListContainer" class="space-y-3 max-h-[420px] overflow-y-auto pr-1 custom-scrollbar"></div>
+        </div>
+      </section>
+
+      <!-- Saved Trees Quick Switcher -->
+      <section class="rounded-3xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="font-display text-lg font-bold text-cream">Árboles guardados en este navegador</h3>
+          <span class="text-xs text-cream/60">Persistencia local</span>
+        </div>
+        <div id="savedTreesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-pine-950/75 py-5 px-4 sm:px-6 text-center text-xs text-cream/65">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p>Bóveda Navideña — Comparte un árbol, guarda deseos hasta la fecha de apertura y celebra juntos.</p>
+        <p>Datos guardados localmente en tu navegador para pruebas inmediatas.</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: Create New Tree (with Live Visual Preview) -->
+  <div
+    id="createTreeModal"
+    class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="createTreeModalTitle"
+  >
+    <div class="modal-appear w-full max-w-lg rounded-3xl border border-white/15 bg-pine-900 p-6 shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
+        <h2 id="createTreeModalTitle" class="font-display text-xl font-bold text-cream">Crear tu árbol navideño</h2>
+        <button type="button" data-close-modal="createTreeModal" class="text-cream/60 hover:text-cream text-xl leading-none px-2 py-1">
+          ✕
+        </button>
+      </div>
+
+      <form id="createTreeForm" class="mt-4 space-y-4">
+        <div>
+          <label for="newTreeOwner" class="block text-xs font-semibold uppercase tracking-wider text-cream/80 mb-1.5">
+            Tu nombre o apodo
+          </label>
+          <input
+            id="newTreeOwner"
+            type="text"
+            required
+            maxlength="32"
+            placeholder="Ej. Sofía, Familia López, Dani"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/15 text-sm text-cream focus:outline-none focus:border-gold-400"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="newTreeCode" class="block text-xs font-semibold uppercase tracking-wider text-cream/80 mb-1.5">
+              Código del árbol
+            </label>
+            <input
+              id="newTreeCode"
+              type="text"
+              maxlength="16"
+              placeholder="Auto o ej. SOFI2026"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/15 text-sm text-cream uppercase focus:outline-none focus:border-gold-400"
+            />
+          </div>
+
+          <div>
+            <label for="newTreeOpenDate" class="block text-xs font-semibold uppercase tracking-wider text-cream/80 mb-1.5">
+              Fecha de apertura
+            </label>
+            <input
+              id="newTreeOpenDate"
+              type="date"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/15 text-sm text-cream focus:outline-none focus:border-gold-400"
+            />
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-xs font-semibold uppercase tracking-wider text-cream/80 mb-1.5">
+            Estilo del árbol
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="treeStyleOptions">
+            <button
+              type="button"
+              data-tree-style="classic"
+              class="tree-style-btn p-3 rounded-2xl border border-gold-400 bg-gold-400/15 text-left transition"
+            >
+              <p class="text-sm font-semibold text-cream">🌲 Abeto Clásico</p>
+              <p class="text-xs text-cream/70 mt-0.5">Verde bosque profundo</p>
+            </button>
+            <button
+              type="button"
+              data-tree-style="frost"
+              class="tree-style-btn p-3 rounded-2xl border border-white/15 bg-black/25 hover:border-white/30 text-left transition"
+            >
+              <p class="text-sm font-semibold text-cream">❄️ Pino Nórdico</p>
+              <p class="text-xs text-cream/70 mt-0.5">Esmeralda frío y escarcha</p>
+            </button>
+            <button
+              type="button"
+              data-tree-style="crimson"
+              class="tree-style-btn p-3 rounded-2xl border border-white/15 bg-black/25 hover:border-white/30 text-left transition"
+            >
+              <p class="text-sm font-semibold text-cream">🍒 Pino Festivo</p>
+              <p class="text-xs text-cream/70 mt-0.5">Tono pino cálido y dorado</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Tree Customization Preview -->
+        <div class="rounded-2xl bg-black/35 border border-white/10 p-4 flex flex-col sm:flex-row items-center gap-4">
+          <svg
+            id="createTreePreviewSvg"
+            viewBox="0 0 180 185"
+            class="w-28 h-28 shrink-0 select-none"
+            aria-label="Vista previa en vivo del árbol"
+          >
+            <rect x="78" y="142" width="24" height="28" rx="4" fill="#6b3e24" />
+            <polygon points="90,88 36,146 144,146" class="preview-tier" fill="#124230" />
+            <polygon points="90,52 46,104 134,104" class="preview-tier" fill="#17523c" />
+            <polygon points="90,22 58,64 122,64" class="preview-tier" fill="#1e664b" />
+            <circle cx="72" cy="84" r="5" fill="#fde047" />
+            <circle cx="108" cy="90" r="5" fill="#fb7185" />
+            <circle cx="84" cy="124" r="5.5" fill="#67e8f9" />
+            <circle cx="114" cy="128" r="5.5" fill="#fde047" />
+            <polygon
+              id="createTreePreviewStar"
+              points="90,4 93.5,12.5 102.5,13.2 95.5,19.2 97.6,28 90,23.2 82.4,28 84.5,19.2 77.5,13.2 86.5,12.5"
+              fill="#fbbf24"
+            />
+          </svg>
+          <div class="text-center sm:text-left space-y-1 min-w-0 flex-1">
+            <p class="text-[11px] uppercase tracking-wider font-semibold text-gold-300">Vista previa en vivo</p>
+            <p id="createPreviewTitle" class="font-display text-lg font-bold text-cream truncate">Árbol de tu nombre</p>
+            <p id="createPreviewMeta" class="text-xs text-cream/70 font-mono">#CODIGO • Abeto Clásico</p>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            data-close-modal="createTreeModal"
+            class="px-4 py-2.5 rounded-xl text-sm font-medium bg-white/10 hover:bg-white/15 text-cream transition"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-gold-400 to-gold-500 text-pine-950 hover:brightness-105 transition"
+          >
+            Guardar y activar árbol
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Leave a Gift (Message + Optional Cash Gift with Fee Calculation + Live Preview) -->
+  <div
+    id="leaveGiftModal"
+    class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="leaveGiftModalTitle"
+  >
+    <div class="modal-appear w-full max-w-lg rounded-3xl border border-white/15 bg-pine-900 p-6 shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
+        <div>
+          <h2 id="leaveGiftModalTitle" class="font-display text-xl font-bold text-cream">Dejar un regalo</h2>
+          <p id="giftTargetLabel" class="text-xs text-cream/65 mt-0.5">Para el árbol activo</p>
+        </div>
+        <button type="button" data-close-modal="leaveGiftModal" class="text-cream/60 hover:text-cream text-xl leading-none px-2 py-1">
+          ✕
+        </button>
+      </div>
+
+      <form id="leaveGiftForm" class="mt-4 space-y-4">
+        <div>
+          <label for="giftSender" class="block text-xs font-semibold uppercase tracking-wider text-cream/80 mb-1.5">
+            Tu nombre o firma
+          </label>
+          <input
+            id="giftSender"
+            type="text"
+            required
+            maxlength="30"
+            placeholder="Ej. Valeria, Tu primo, Anónimo"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/15 text-sm text-cream focus:outline-none focus:border-gold-400"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="giftBoxColor" class="block text-xs font-semibold uppercase tracking-wider text-cream/80 mb-1.5">
+              Color de la caja
+            </label>
+            <select
+              id="giftBoxColor"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/15 text-sm text-cream focus:outline-none focus:border-gold-400"
+            >
+              <option value="#c83e37">Rojo navideño</option>
+              <option value="#1d6f52">Verde esmeralda</option>
+              <option value="#255c99">Azul noche</option>
+              <option value="#b45309">Ámbar festivo</option>
+              <option value="#7e22ce">Morado invierno</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="giftRibbonColor" class="block text-xs font-semibold uppercase tracking-wider text-cream/80 mb-1.5">
+              Estilo de listón
+            </label>
+            <select
+              id="giftRibbonColor"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/15 text-sm text-cream focus:outline-none focus:border-gold-400"
+            >
+              <option value="#fef08a">Listón dorado brillante</option>
+              <option value="#ffffff">Listón blanco perla</option>
+              <option value="#fda4af">Listón rosa suave</option>
+              <option value="#67e8f9">Listón celeste</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Live Gift Box Customization Preview -->
+        <div class="rounded-2xl bg-black/35 border border-white/10 p-4 flex items-center gap-4">
+          <svg
+            id="giftPreviewSvg"
+            width="68"
+            height="68"
+            viewBox="0 0 48 48"
+            class="shrink-0 select-none"
+            aria-label="Vista previa en vivo del regalo"
+          >
+            <rect id="giftPreviewBody" x="7" y="16" width="34" height="26" rx="6" fill="#c83e37" />
+            <rect id="giftPreviewRibbonV" x="21" y="16" width="6" height="26" fill="#fef08a" />
+            <rect id="giftPreviewLid" x="5" y="11" width="38" height="7" rx="3" fill="#c83e37" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+            <rect id="giftPreviewRibbonLid" x="21" y="11" width="6" height="7" fill="#fef08a" />
+            <path id="giftPreviewBowL" d="M24 11 C18 4, 11 6, 15 11 Z" fill="#fef08a" />
+            <path id="giftPreviewBowR" d="M24 11 C30 4, 37 6, 33 11 Z" fill="#fef08a" />
+          </svg>
+          <div class="min-w-0 flex-1 space-y-1">
+            <p class="text-[11px] uppercase tracking-wider font-semibold text-gold-300">Vista previa del paquete</p>
+            <p id="giftPreviewSender" class="text-sm font-bold text-cream truncate">De: Alguien especial</p>
+            <p id="giftPreviewSnippet" class="text-xs text-cream/70 truncate">Tu dedicatoria quedará sellada hasta la apertura...</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="giftMessage" class="block text-xs font-semibold uppercase tracking-wider text-cream/80 mb-1.5">
+            Dedicatoria o mensaje secreto
+          </label>
+          <textarea
+            id="giftMessage"
+            rows="3"
+            required
+            maxlength="280"
+            placeholder="Escribe aquí tus buenos deseos para abrir en Navidad..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/15 text-sm text-cream focus:outline-none focus:border-gold-400"
+          ></textarea>
+        </div>
+
+        <!-- Optional Cash Gift + Small Platform Fee Preview -->
+        <div class="rounded-2xl border border-gold-400/25 bg-black/25 p-4 space-y-3">
+          <label for="enableCashGiftToggle" class="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <p class="text-sm font-semibold text-cream">💵 Incluir regalo en efectivo (simulador)</p>
+              <p class="text-xs text-cream/65">Calcula una comisión baja de plataforma (5%, mín. $5) sobre el monto.</p>
+            </div>
+            <input
+              id="enableCashGiftToggle"
+              type="checkbox"
+              class="w-4 h-4 rounded accent-gold-400 cursor-pointer"
+            />
+          </label>
+
+          <div id="cashGiftFields" class="hidden pt-2 border-t border-white/10 space-y-3">
+            <div>
+              <label for="cashGiftAmount" class="block text-xs font-semibold text-cream/80 mb-1">
+                Monto del regalo (USD / moneda local de prueba)
+              </label>
+              <input
+                id="cashGiftAmount"
+                type="number"
+                min="1"
+                max="10000"
+                step="1"
+                value="50"
+                class="w-full px-3.5 py-2 rounded-xl bg-pine-950/90 border border-white/15 text-sm text-cream focus:outline-none focus:border-gold-400"
+              />
+            </div>
+
+            <div class="rounded-xl bg-pine-950/80 p-3 text-xs space-y-1.5 border border-white/10">
+              <div class="flex justify-between text-cream/75">
+                <span>Monto ingresado:</span>
+                <span id="calcGrossAmount" class="font-semibold text-cream">$50.00</span>
+              </div>
+              <div class="flex justify-between text-amber-300">
+                <span>Comisión de plataforma (5%, mín. $5):</span>
+                <span id="calcPlatformFee" class="font-semibold">-$5.00</span>
+              </div>
+              <div class="flex justify-between text-emerald-300 pt-1.5 border-t border-white/10 text-sm font-bold">
+                <span>Recibe el destinatario:</span>
+                <span id="calcNetRecipient">$45.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-1 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            data-close-modal="leaveGiftModal"
+            class="px-4 py-2.5 rounded-xl text-sm font-medium bg-white/10 hover:bg-white/15 text-cream transition"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-emerald-400 to-emerald-500 text-pine-950 hover:brightness-105 transition"
+          >
+            Sellar regalo bajo el árbol
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Inspect or Unwrap Gift -->
+  <div
+    id="inspectGiftModal"
+    class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="inspectGiftTitle"
+  >
+    <div class="modal-appear w-full max-w-md rounded-3xl border border-white/15 bg-pine-900 p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
+        <h2 id="inspectGiftTitle" class="font-display text-xl font-bold text-cream">Detalle del regalo</h2>
+        <button type="button" data-close-modal="inspectGiftModal" class="text-cream/60 hover:text-cream text-xl leading-none px-2 py-1">
+          ✕
+        </button>
+      </div>
+
+      <div id="inspectGiftBody" class="mt-4 space-y-4"></div>
+
+      <div class="mt-5 flex justify-end">
+        <button
+          type="button"
+          data-close-modal="inspectGiftModal"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/15 text-cream transition"
+        >
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Creator Donation Support -->
+  <div
+    id="donateModal"
+    class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="donateModalTitle"
+  >
+    <div class="modal-appear w-full max-w-md rounded-3xl border border-white/15 bg-pine-900 p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
+        <h2 id="donateModalTitle" class="font-display text-xl font-bold text-cream">Apoya Bóveda Navideña</h2>
+        <button type="button" data-close-modal="donateModal" class="text-cream/60 hover:text-cream text-xl leading-none px-2 py-1">
+          ✕
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-4">
+        <p class="text-sm text-cream/80 leading-relaxed">
+          Si te gusta la dinámica para compartir con amigos y familia, puedes dejar una donación voluntaria de prueba para mantener el proyecto activo.
+        </p>
+
+        <div class="grid grid-cols-4 gap-2" id="donationPresetButtons">
+          <button type="button" data-donate-amount="3" class="donate-preset py-2.5 rounded-xl text-sm font-semibold border border-white/15 bg-black/30 hover:border-gold-400 text-cream transition">$3</button>
+          <button type="button" data-donate-amount="5" class="donate-preset py-2.5 rounded-xl text-sm font-semibold border border-gold-400 bg-gold-400/20 text-gold-200 transition">$5</button>
+          <button type="button" data-donate-amount="10" class="donate-preset py-2.5 rounded-xl text-sm font-semibold border border-white/15 bg-black/30 hover:border-gold-400 text-cream transition">$10</button>
+          <button type="button" data-donate-amount="25" class="donate-preset py-2.5 rounded-xl text-sm font-semibold border border-white/15 bg-black/30 hover:border-gold-400 text-cream transition">$25</button>
+        </div>
+
+        <div>
+          <label for="customDonateInput" class="block text-xs font-semibold uppercase tracking-wider text-cream/80 mb-1.5">
+            O escribe otro monto
+          </label>
+          <input
+            id="customDonateInput"
+            type="number"
+            min="1"
+            max="5000"
+            step="1"
+            value="5"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/15 text-sm text-cream focus:outline-none focus:border-gold-400"
+          />
+        </div>
+
+        <button
+          id="confirmDonationBtn"
+          type="button"
+          class="w-full py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-gold-400 to-gold-500 text-pine-950 hover:brightness-105 transition"
+        >
+          Registrar donación de prueba
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'boveda_navidena_trees_v1';
+      const ACTIVE_CODE_KEY = 'boveda_navidena_active_code_v1';
+
+      // Helper: return upcoming Dec 25 in YYYY-MM-DD format
+      function getDefaultChristmasDate() {
+        const now = new Date();
+        const year =
+          now.getMonth() === 11 && now.getDate() > 25
+            ? now.getFullYear() + 1
+            : now.getFullYear();
+        return `${year}-12-25`;
+      }
+
+      // Seed demo data so the page feels alive immediately on first load
+      function createSeedTrees() {
+        const openDate = getDefaultChristmasDate();
+        return {
+          NAVIDAD26: {
+            code: 'NAVIDAD26',
+            owner: 'Mateo',
+            style: 'classic',
+            openDate,
+            gifts: [
+              {
+                id: 'g-seed-1',
+                sender: 'Camila',
+                boxColor: '#c83e37',
+                ribbonColor: '#fef08a',
+                message: '¡Feliz Navidad, Mateo! Que este nuevo año te traiga salud, risas y muchos viajes pendientes.',
+                cashGross: 40,
+                platformFee: 5,
+                cashNet: 35,
+                createdAt: new Date().toISOString(),
+              },
+              {
+                id: 'g-seed-2',
+                sender: 'Lucas',
+                boxColor: '#1d6f52',
+                ribbonColor: '#ffffff',
+                message: 'Guardé este deseo para abrirlo en Nochebuena/Navidad. ¡Gracias por armar el árbol!',
+                cashGross: 0,
+                platformFee: 0,
+                cashNet: 0,
+                createdAt: new Date().toISOString(),
+              },
+              {
+                id: 'g-seed-3',
+                sender: 'Abuela Elena',
+                boxColor: '#255c99',
+                ribbonColor: '#fda4af',
+                message: 'Un abrazo enorme para toda la familia. Que nunca falte paz ni pan en la mesa.',
+                cashGross: 100,
+                platformFee: 5,
+                cashNet: 95,
+                createdAt: new Date().toISOString(),
+              },
+            ],
+          },
+        };
+      }
+
+      let treesState = {};
+      let activeCode = 'NAVIDAD26';
+      let demoUnlockEnabled = false;
+      let selectedNewTreeStyle = 'classic';
+      let selectedDonationAmount = 5;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+              treesState = parsed;
+            } else {
+              treesState = createSeedTrees();
+            }
+          } else {
+            treesState = createSeedTrees();
+          }
+
+          const savedActive = localStorage.getItem(ACTIVE_CODE_KEY);
+          if (savedActive && treesState[savedActive]) {
+            activeCode = savedActive;
+          } else {
+            activeCode = Object.keys(treesState)[0];
+          }
+        } catch (err) {
+          console.error('Error al cargar datos locales:', err);
+          treesState = createSeedTrees();
+          activeCode = 'NAVIDAD26';
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(treesState));
+          localStorage.setItem(ACTIVE_CODE_KEY, activeCode);
+        } catch (err) {
+          console.error('Error al guardar datos locales:', err);
+          showToast('No se pudo guardar en el almacenamiento local.', '⚠️');
+        }
+      }
+
+      function showToast(message, icon = '🎄') {
+        const banner = document.getElementById('toastBanner');
+        const iconEl = document.getElementById('toastIcon');
+        const textEl = document.getElementById('toastText');
+        iconEl.textContent = icon;
+        textEl.textContent = message;
+        banner.classList.remove('hidden');
+
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          banner.classList.add('hidden');
+        }, 3200);
+      }
+
+      // Check if gifts can be opened (on/after openDate OR demo toggle active)
+      function isTreeUnlocked(tree) {
+        if (demoUnlockEnabled) return true;
+        if (!tree || !tree.openDate) return false;
+        const now = new Date();
+        const [y, m, d] = tree.openDate.split('-').map(Number);
+        if (!y || !m || !d) return false;
+        const unlockStart = new Date(y, m - 1, d, 0, 0, 0);
+        return now >= unlockStart;
+      }
+
+      function formatCountdown(openDateStr) {
+        if (!openDateStr) return '';
+        const [y, m, d] = openDateStr.split('-').map(Number);
+        const target = new Date(y, m - 1, d, 0, 0, 0);
+        const diffMs = target.getTime() - Date.now();
+        if (diffMs <= 0) return '¡La fecha de apertura ya llegó!';
+        const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+        return `Faltan ${days}d ${hours}h para abrir`;
+      }
+
+      function formatShortDate(openDateStr) {
+        if (!openDateStr) return '25 Dic';
+        const [y, m, d] = openDateStr.split('-').map(Number);
+        const dateObj = new Date(y, m - 1, d);
+        return dateObj.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+      }
+
+      // Calculate cash gift fee (5% with $5 minimum)
+      function calculateCashFee(grossAmount) {
+        const gross = Math.max(0, Number(grossAmount) || 0);
+        if (gross <= 0) {
+          return { gross: 0, fee: 0, net: 0 };
+        }
+        const fee = Number(Math.max(5, gross * 0.05).toFixed(2));
+        const net = Number(Math.max(0, gross - fee).toFixed(2));
+        return { gross, fee, net };
+      }
+
+      function getTreeStyleConfig(styleKey) {
+        const styles = {
+          classic: {
+            name: 'Abeto Clásico',
+            label: 'Estilo: Abeto Clásico',
+            tiers: ['#124230', '#17523c', '#1e664b'],
+            star: '#fbbf24',
+          },
+          frost: {
+            name: 'Pino Nórdico',
+            label: 'Estilo: Pino Nórdico',
+            tiers: ['#0f3b44', '#15505c', '#1c6878'],
+            star: '#7dd3fc',
+          },
+          crimson: {
+            name: 'Pino Festivo',
+            label: 'Estilo: Pino Festivo',
+            tiers: ['#243b24', '#314f2a', '#426630'],
+            star: '#f59e0b',
+          },
+        };
+        return styles[styleKey] || styles.classic;
+      }
+
+      // Apply visual palette to SVG Christmas Tree
+      function applyTreeStyle(styleKey) {
+        const chosen = getTreeStyleConfig(styleKey);
+        const tierEls = document.querySelectorAll('#treeFoliageGroup .tree-tier');
+        tierEls.forEach((el, idx) => {
+          el.setAttribute('fill', chosen.tiers[idx] || chosen.tiers[0]);
+        });
+        const starEl = document.getElementById('treeTopperStar');
+        if (starEl) {
+          starEl.setAttribute('fill', chosen.star);
+        }
+        document.getElementById('treeStyleBadge').textContent = chosen.label;
+      }
+
+      // Live preview updater for Create Tree modal
+      function updateCreateTreePreview() {
+        const ownerInput = document.getElementById('newTreeOwner').value.trim();
+        const codeInput = document
+          .getElementById('newTreeCode')
+          .value.trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]/g, '');
+        const styleCfg = getTreeStyleConfig(selectedNewTreeStyle);
+
+        document.getElementById('createPreviewTitle').textContent = ownerInput
+          ? `Árbol de ${ownerInput}`
+          : 'Árbol de tu nombre';
+        document.getElementById('createPreviewMeta').textContent =
+          `#${codeInput || 'CODIGO'} • ${styleCfg.name}`;
+
+        document.querySelectorAll('#createTreePreviewSvg .preview-tier').forEach((el, idx) => {
+          el.setAttribute('fill', styleCfg.tiers[idx] || styleCfg.tiers[0]);
+        });
+        const previewStar = document.getElementById('createTreePreviewStar');
+        if (previewStar) {
+          previewStar.setAttribute('fill', styleCfg.star);
+        }
+      }
+
+      // Live preview updater for Leave Gift modal
+      function updateGiftBoxPreview() {
+        const boxColor = document.getElementById('giftBoxColor').value;
+        const ribbonColor = document.getElementById('giftRibbonColor').value;
+        const sender = document.getElementById('giftSender').value.trim();
+        const message = document.getElementById('giftMessage').value.trim();
+
+        document.getElementById('giftPreviewBody').setAttribute('fill', boxColor);
+        document.getElementById('giftPreviewLid').setAttribute('fill', boxColor);
+        document.getElementById('giftPreviewRibbonV').setAttribute('fill', ribbonColor);
+        document.getElementById('giftPreviewRibbonLid').setAttribute('fill', ribbonColor);
+        document.getElementById('giftPreviewBowL').setAttribute('fill', ribbonColor);
+        document.getElementById('giftPreviewBowR').setAttribute('fill', ribbonColor);
+
+        document.getElementById('giftPreviewSender').textContent = `De: ${sender || 'Alguien especial'}`;
+        document.getElementById('giftPreviewSnippet').textContent =
+          message || 'Tu dedicatoria quedará sellada hasta la apertura...';
+      }
+
+      // Render active tree details, stats, gifts, and saved trees list
+      function renderApp() {
+        const tree = treesState[activeCode];
+        if (!tree) return;
+
+        const unlocked = isTreeUnlocked(tree);
+        applyTreeStyle(tree.style);
+
+        document.getElementById('treeHeadline').textContent = `Árbol de ${tree.owner}`;
+        document.getElementById('activeTreeCodeBadge').textContent = tree.code;
+        document.getElementById('treeOwnerBadge').textContent = `• de ${tree.owner}`;
+        document.getElementById('giftTargetLabel').textContent = `Para el árbol de ${tree.owner} (${tree.code})`;
+
+        const lockBadge = document.getElementById('lockStatusBadge');
+        const countdownEl = document.getElementById('countdownText');
+        if (unlocked) {
+          lockBadge.className =
+            'inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35';
+          lockBadge.textContent = demoUnlockEnabled
+            ? '🔓 Abierto en Modo Demo'
+            : '🎁 ¡Regalos disponibles para abrir!';
+          countdownEl.textContent = `Fecha programada: ${tree.openDate}`;
+        } else {
+          lockBadge.className =
+            'inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30';
+          lockBadge.textContent = `🔒 Bloqueado hasta ${tree.openDate}`;
+          countdownEl.textContent = formatCountdown(tree.openDate);
+        }
+
+        const gifts = Array.isArray(tree.gifts) ? tree.gifts : [];
+        const totalCashNet = gifts.reduce((acc, g) => acc + (Number(g.cashNet) || 0), 0);
+
+        document.getElementById('statGiftsCount').textContent = String(gifts.length);
+        document.getElementById('statCashTotal').textContent = `$${totalCashNet.toFixed(0)}`;
+        document.getElementById('statOpenDate').textContent = formatShortDate(tree.openDate);
+
+        renderGiftShelf(gifts, unlocked);
+        renderGiftsList(gifts, unlocked);
+        renderSavedTrees();
+      }
+
+      function buildGiftSvg(gift, size = 54) {
+        const box = gift.boxColor || '#c83e37';
+        const ribbon = gift.ribbonColor || '#fef08a';
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 48 48" class="shrink-0" aria-hidden="true">
+            <rect x="7" y="16" width="34" height="26" rx="6" fill="${box}" />
+            <rect x="21" y="16" width="6" height="26" fill="${ribbon}" />
+            <rect x="5" y="11" width="38" height="7" rx="3" fill="${box}" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+            <rect x="21" y="11" width="6" height="7" fill="${ribbon}" />
+            <path d="M24 11 C18 4, 11 6, 15 11 Z" fill="${ribbon}" />
+            <path d="M24 11 C30 4, 37 6, 33 11 Z" fill="${ribbon}" />
+          </svg>
+        `;
+      }
+
+      function renderGiftShelf(gifts, unlocked) {
+        const shelf = document.getElementById('giftBoxesShelf');
+        if (gifts.length === 0) {
+          shelf.innerHTML = `
+            <p class="text-xs text-cream/60 w-full text-center py-4">
+              Aún no hay cajas bajo este árbol. ¡Sé el primero en dejar un regalo!
+            </p>
+          `;
+          return;
+        }
+
+        shelf.innerHTML = gifts
+          .map(
+            (gift) => `
+            <button
+              type="button"
+              data-inspect-gift="${escapeAttr(gift.id)}"
+              class="group relative p-2 rounded-2xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 hover:border-gold-400/50 transition flex flex-col items-center"
+              title="De ${escapeAttr(gift.sender)} — ${unlocked ? 'Toca para abrir' : 'Sellado hasta la apertura'}"
+            >
+              ${buildGiftSvg(gift, 52)}
+              <span class="mt-1 text-[10px] font-medium text-cream/75 max-w-[64px] truncate">
+                ${escapeHtml(gift.sender)}
+              </span>
+              <span class="text-[10px] mt-0.5">${unlocked ? '✨' : '🔒'}</span>
+            </button>
+          `
+          )
+          .join('');
+
+        shelf.querySelectorAll('[data-inspect-gift]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openInspectGiftModal(btn.getAttribute('data-inspect-gift'));
+          });
+        });
+      }
+
+      function renderGiftsList(gifts, unlocked) {
+        const container = document.getElementById('giftsListContainer');
+        if (gifts.length === 0) {
+          container.innerHTML = `
+            <div class="rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-cream/65">
+              Todavía no se han registrado regalos en este árbol.
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = gifts
+          .slice()
+          .reverse()
+          .map((gift) => {
+            const hasCash = Number(gift.cashGross) > 0;
+            const cashTag = hasCash
+              ? `<span class="text-xs px-2 py-0.5 rounded-full bg-gold-400/15 text-gold-300 border border-gold-400/30 font-medium">
+                   💵 $${Number(gift.cashNet).toFixed(0)} netos
+                 </span>`
+              : '';
+
+            const messageContent = unlocked
+              ? `<p class="text-sm text-cream/90 leading-relaxed mt-2">"${escapeHtml(gift.message)}"</p>`
+              : `<p class="text-xs italic text-cream/55 mt-2 flex items-center gap-1.5">
+                   <span>🔒</span>
+                   <span>Mensaje sellado hasta la fecha de apertura. Activa el Modo demo si deseas probarlo ahora.</span>
+                 </p>`;
+
+            return `
+              <article class="rounded-2xl bg-black/25 border border-white/10 p-4 hover:border-white/20 transition">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    ${buildGiftSvg(gift, 44)}
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-cream truncate">De: ${escapeHtml(gift.sender)}</p>
+                      <p class="text-[11px] text-cream/55">${unlocked ? 'Abierto' : 'Sellado'}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${cashTag}
+                    <button
+                      type="button"
+                      data-inspect-gift="${escapeAttr(gift.id)}"
+                      class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/15 text-cream transition"
+                    >
+                      ${unlocked ? 'Leer' : 'Ver'}
+                    </button>
+                  </div>
+                </div>
+                ${messageContent}
+              </article>
+            `;
+          })
+          .join('');
+
+        container.querySelectorAll('[data-inspect-gift]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openInspectGiftModal(btn.getAttribute('data-inspect-gift'));
+          });
+        });
+      }
+
+      function renderSavedTrees() {
+        const grid = document.getElementById('savedTreesGrid');
+        const codes = Object.keys(treesState);
+        grid.innerHTML = codes
+          .map((code) => {
+            const t = treesState[code];
+            const isCurrent = code === activeCode;
+            const count = Array.isArray(t.gifts) ? t.gifts.length : 0;
+            return `
+              <button
+                type="button"
+                data-switch-tree="${escapeAttr(code)}"
+                class="p-3.5 rounded-2xl border text-left transition ${
+                  isCurrent
+                    ? 'border-gold-400 bg-gold-400/15'
+                    : 'border-white/10 bg-black/25 hover:border-white/25'
+                }"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-xs font-bold text-gold-300">${escapeHtml(code)}</span>
+                  <span class="text-xs text-cream/65">${count} regalo${count === 1 ? '' : 's'}</span>
+                </div>
+                <p class="text-sm font-semibold text-cream mt-1 truncate">Árbol de ${escapeHtml(t.owner)}</p>
+                <p class="text-[11px] text-cream/60 mt-0.5">Abre: ${escapeHtml(t.openDate)}</p>
+              </button>
+            `;
+          })
+          .join('');
+
+        grid.querySelectorAll('[data-switch-tree]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetCode = btn.getAttribute('data-switch-tree');
+            if (treesState[targetCode]) {
+              activeCode = targetCode;
+              saveState();
+              renderApp();
+              showToast(`Cambiaste al árbol ${targetCode}`, '🎄');
+            }
+          });
+        });
+      }
+
+      function openInspectGiftModal(giftId) {
+        const tree = treesState[activeCode];
+        if (!tree) return;
+        const gift = (tree.gifts || []).find((g) => g.id === giftId);
+        if (!gift) return;
+
+        const unlocked = isTreeUnlocked(tree);
+        const bodyEl = document.getElementById('inspectGiftBody');
+
+        const cashBlock =
+          Number(gift.cashGross) > 0
+            ? `
+              <div class="rounded-2xl bg-black/30 border border-gold-400/25 p-3.5 text-xs space-y-1">
+                <p class="font-semibold text-gold-300 uppercase tracking-wider text-[11px]">Detalle de regalo en efectivo</p>
+                <div class="flex justify-between text-cream/80">
+                  <span>Monto bruto:</span>
+                  <span>$${Number(gift.cashGross).toFixed(2)}</span>
+                </div>
+                <div class="flex justify-between text-amber-300">
+                  <span>Comisión plataforma:</span>
+                  <span>-$${Number(gift.platformFee).toFixed(2)}</span>
+                </div>
+                <div class="flex justify-between text-emerald-300 font-bold pt-1 border-t border-white/10 text-sm">
+                  <span>Neto para ${escapeHtml(tree.owner)}:</span>
+                  <span>$${Number(gift.cashNet).toFixed(2)}</span>
+                </div>
+              </div>
+            `
+            : '';
+
+        if (!unlocked) {
+          bodyEl.innerHTML = `
+            <div class="flex flex-col items-center text-center py-2 space-y-3">
+              ${buildGiftSvg(gift, 76)}
+              <div>
+                <p class="text-base font-bold text-cream">Regalo de ${escapeHtml(gift.sender)}</p>
+                <p class="text-xs text-cream/65 mt-1">
+                  Este regalo está sellado hasta el <strong>${escapeHtml(tree.openDate)}</strong>.
+                </p>
+              </div>
+              ${cashBlock}
+              <p class="text-xs text-amber-200/90 bg-amber-500/15 border border-amber-400/25 rounded-xl px-3 py-2">
+                Consejo: Puedes activar <strong>Modo demo (simular apertura)</strong> en la barra superior para probar la lectura antes de la fecha.
+              </p>
+            </div>
+          `;
+        } else {
+          bodyEl.innerHTML = `
+            <div class="space-y-4">
+              <div class="flex items-center gap-3.5">
+                ${buildGiftSvg(gift, 64)}
+                <div>
+                  <span class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">✨ Regalo abierto</span>
+                  <p class="text-base font-bold text-cream">De: ${escapeHtml(gift.sender)}</p>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-black/35 border border-white/10 p-4">
+                <p class="text-sm text-cream leading-relaxed">"${escapeHtml(gift.message)}"</p>
+              </div>
+              ${cashBlock}
+            </div>
+          `;
+        }
+
+        openModal('inspectGiftModal');
+      }
+
+      // Modal open/close helpers
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closeModal(btn.getAttribute('data-close-modal'));
+        });
+      });
+
+      document.querySelectorAll('#createTreeModal, #leaveGiftModal, #inspectGiftModal, #donateModal').forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) {
+            closeModal(backdrop.id);
+          }
+        });
+      });
+
+      // Create Tree modal logic
+      document.getElementById('openCreateTreeBtn').addEventListener('click', () => {
+        document.getElementById('newTreeOpenDate').value = getDefaultChristmasDate();
+        document.getElementById('newTreeCode').value = '';
+        document.getElementById('newTreeOwner').value = '';
+        selectedNewTreeStyle = 'classic';
+        updateStyleButtonsUI();
+        updateCreateTreePreview();
+        openModal('createTreeModal');
+      });
+
+      document.getElementById('newTreeOwner').addEventListener('input', updateCreateTreePreview);
+      document.getElementById('newTreeCode').addEventListener('input', updateCreateTreePreview);
+
+      function updateStyleButtonsUI() {
+        document.querySelectorAll('.tree-style-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-tree-style') === selectedNewTreeStyle;
+          btn.className = `tree-style-btn p-3 rounded-2xl border text-left transition ${
+            active
+              ? 'border-gold-400 bg-gold-400/15'
+              : 'border-white/15 bg-black/25 hover:border-white/30'
+          }`;
+        });
+        updateCreateTreePreview();
+      }
+
+      document.querySelectorAll('.tree-style-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedNewTreeStyle = btn.getAttribute('data-tree-style') || 'classic';
+          updateStyleButtonsUI();
+        });
+      });
+
+      document.getElementById('createTreeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const owner = document.getElementById('newTreeOwner').value.trim();
+        let code = document
+          .getElementById('newTreeCode')
+          .value.trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]/g, '');
+        const openDate = document.getElementById('newTreeOpenDate').value || getDefaultChristmasDate();
+
+        if (!owner) {
+          showToast('Escribe tu nombre o apodo para el árbol.', '⚠️');
+          return;
+        }
+
+        if (!code) {
+          const suffix = Math.random().toString(36).substring(2, 6).toUpperCase();
+          code = `ARBOL${suffix}`;
+        }
+
+        if (treesState[code]) {
+          code = `${code}${Math.floor(10 + Math.random() * 89)}`;
+        }
+
+        treesState[code] = {
+          code,
+          owner,
+          style: selectedNewTreeStyle,
+          openDate,
+          gifts: [],
+        };
+        activeCode = code;
+        saveState();
+        renderApp();
+        closeModal('createTreeModal');
+        showToast(`¡Árbol de ${owner} creado con código ${code}!`, '🎄');
+      });
+
+      // Leave Gift modal logic + cash fee calculator
+      function openLeaveGiftModal() {
+        document.getElementById('leaveGiftForm').reset();
+        document.getElementById('enableCashGiftToggle').checked = false;
+        document.getElementById('cashGiftFields').classList.add('hidden');
+        document.getElementById('cashGiftAmount').value = '50';
+        refreshCashGiftBreakdown();
+        updateGiftBoxPreview();
+        openModal('leaveGiftModal');
+      }
+
+      document.getElementById('giftSender').addEventListener('input', updateGiftBoxPreview);
+      document.getElementById('giftBoxColor').addEventListener('change', updateGiftBoxPreview);
+      document.getElementById('giftRibbonColor').addEventListener('change', updateGiftBoxPreview);
+      document.getElementById('giftMessage').addEventListener('input', updateGiftBoxPreview);
+
+      document.getElementById('openGiftModalBtn').addEventListener('click', openLeaveGiftModal);
+      document.getElementById('secondaryLeaveGiftBtn').addEventListener('click', openLeaveGiftModal);
+
+      const cashToggle = document.getElementById('enableCashGiftToggle');
+      const cashFields = document.getElementById('cashGiftFields');
+      const cashAmountInput = document.getElementById('cashGiftAmount');
+
+      function refreshCashGiftBreakdown() {
+        const calc = calculateCashFee(cashAmountInput.value);
+        document.getElementById('calcGrossAmount').textContent = `$${calc.gross.toFixed(2)}`;
+        document.getElementById('calcPlatformFee').textContent = `-$${calc.fee.toFixed(2)}`;
+        document.getElementById('calcNetRecipient').textContent = `$${calc.net.toFixed(2)}`;
+      }
+
+      cashToggle.addEventListener('change', () => {
+        if (cashToggle.checked) {
+          cashFields.classList.remove('hidden');
+          refreshCashGiftBreakdown();
+        } else {
+          cashFields.classList.add('hidden');
+        }
+      });
+
+      cashAmountInput.addEventListener('input', refreshCashGiftBreakdown);
+
+      document.getElementById('leaveGiftForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const tree = treesState[activeCode];
+        if (!tree) return;
+
+        const sender = document.getElementById('giftSender').value.trim();
+        const boxColor = document.getElementById('giftBoxColor').value;
+        const ribbonColor = document.getElementById('giftRibbonColor').value;
+        const message = document.getElementById('giftMessage').value.trim();
+
+        if (!sender || !message) {
+          showToast('Completa tu nombre y tu mensaje antes de sellar el regalo.', '⚠️');
+          return;
+        }
+
+        let cashBreakdown = { gross: 0, fee: 0, net: 0 };
+        if (cashToggle.checked) {
+          cashBreakdown = calculateCashFee(cashAmountInput.value);
+          if (cashBreakdown.gross <= 0) {
+            showToast('Ingresa un monto mayor a $0 para el regalo en efectivo.', '⚠️');
+            return;
+          }
+        }
+
+        const newGift = {
+          id: `g-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+          sender,
+          boxColor,
+          ribbonColor,
+          message,
+          cashGross: cashBreakdown.gross,
+          platformFee: cashBreakdown.fee,
+          cashNet: cashBreakdown.net,
+          createdAt: new Date().toISOString(),
+        };
+
+        tree.gifts = Array.isArray(tree.gifts) ? [...tree.gifts, newGift] : [newGift];
+        saveState();
+        renderApp();
+        closeModal('leaveGiftModal');
+        showToast(`Regalo de ${sender} colocado bajo el árbol de ${tree.owner}.`, '🎁');
+      });
+
+      // Lookup tree by code
+      document.getElementById('lookupTreeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('lookupCodeInput');
+        const code = input.value.trim().toUpperCase();
+        if (!code) return;
+
+        if (treesState[code]) {
+          activeCode = code;
+          saveState();
+          renderApp();
+          input.value = '';
+          showToast(`Mostrando árbol ${code}`, '🎄');
+        } else {
+          showToast(`No encontramos el código "${code}" en este navegador.`, '🔍');
+        }
+      });
+
+      // Copy shareable link / code using execCommand fallback safe for iframes
+      document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
+        const tree = treesState[activeCode];
+        if (!tree) return;
+        const shareText = `¡Ven a dejarme un regalo en Bóveda Navideña! Código: ${tree.code} — ${window.location.href.split('#')[0]}#tree=${encodeURIComponent(tree.code)}`;
+
+        const tempInput = document.createElement('textarea');
+        tempInput.value = shareText;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (_err) {
+          copied = false;
+        }
+        document.body.removeChild(tempInput);
+
+        if (copied) {
+          showToast(`Enlace y código ${tree.code} copiados al portapapeles.`, '📋');
+        } else {
+          showToast(`Código del árbol: ${tree.code}`, '📋');
+        }
+      });
+
+      // Demo mode toggle
+      document.getElementById('previewUnlockToggle').addEventListener('change', (e) => {
+        demoUnlockEnabled = Boolean(e.target.checked);
+        renderApp();
+        showToast(
+          demoUnlockEnabled
+            ? 'Modo demo activado: puedes abrir regalos antes de la fecha.'
+            : 'Modo demo desactivado: se respeta la fecha programada.',
+          demoUnlockEnabled ? '🔓' : '🔒'
+        );
+      });
+
+      // Donation modal logic
+      document.getElementById('openDonateModalBtn').addEventListener('click', () => {
+        selectedDonationAmount = 5;
+        document.getElementById('customDonateInput').value = '5';
+        highlightDonationPreset(5);
+        openModal('donateModal');
+      });
+
+      function highlightDonationPreset(amount) {
+        document.querySelectorAll('.donate-preset').forEach((btn) => {
+          const val = Number(btn.getAttribute('data-donate-amount'));
+          const active = val === Number(amount);
+          btn.className = `donate-preset py-2.5 rounded-xl text-sm font-semibold border transition ${
+            active
+              ? 'border-gold-400 bg-gold-400/20 text-gold-200'
+              : 'border-white/15 bg-black/30 hover:border-gold-400 text-cream'
+          }`;
+        });
+      }
+
+      document.querySelectorAll('.donate-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const amount = Number(btn.getAttribute('data-donate-amount'));
+          selectedDonationAmount = amount;
+          document.getElementById('customDonateInput').value = String(amount);
+          highlightDonationPreset(amount);
+        });
+      });
+
+      document.getElementById('customDonateInput').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        selectedDonationAmount = val > 0 ? val : 0;
+        highlightDonationPreset(selectedDonationAmount);
+      });
+
+      document.getElementById('confirmDonationBtn').addEventListener('click', () => {
+        const amount = Number(document.getElementById('customDonateInput').value);
+        if (!amount || amount <= 0) {
+          showToast('Escribe un monto válido mayor a $0.', '⚠️');
+          return;
+        }
+        closeModal('donateModal');
+        showToast(`¡Gracias! Donación de prueba de $${amount.toFixed(2)} registrada.`, '💛');
+      });
+
+      document.getElementById('brandResetBtn').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderApp();
+      });
+
+      // Check URL hash (#tree=CODE) on load
+      function checkUrlHashTree() {
+        const hash = window.location.hash || '';
+        const match = hash.match(/#tree=([A-Za-z0-9_-]+)/);
+        if (match && match[1]) {
+          const code = match[1].toUpperCase();
+          if (treesState[code]) {
+            activeCode = code;
+            saveState();
+          }
+        }
+      }
+
+      // Subtle ambient snowflakes
+      function buildAmbientSnow() {
+        const layer = document.getElementById('ambientParticles');
+        if (!layer) return;
+        const count = 22;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const dot = document.createElement('span');
+          const size = 2 + (i % 4);
+          dot.style.position = 'absolute';
+          dot.style.left = `${(i * 4.7) % 100}%`;
+          dot.style.top = `${(i * 9.3) % 100}%`;
+          dot.style.width = `${size}px`;
+          dot.style.height = `${size}px`;
+          dot.style.borderRadius = '9999px';
+          dot.style.background = i % 3 === 0 ? 'rgba(253, 230, 138, 0.35)' : 'rgba(255, 255, 255, 0.25)';
+          dot.className = 'twinkle-light';
+          dot.style.animationDelay = `${(i * 0.25) % 2.4}s`;
+          frag.appendChild(dot);
+        }
+        layer.appendChild(frag);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str);
+      }
+
+      // Initialize app
+      loadState();
+      checkUrlHashTree();
+      buildAmbientSnow();
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
